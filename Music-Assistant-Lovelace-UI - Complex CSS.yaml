@@ -1115,6 +1115,207 @@ views:
               bottom: 34px
               height: 40px
               width: 40px
+          - type: custom:mushroom-template-card
+            primary: ''
+            secondary: ''
+            icon: mdi:speaker
+            badge_icon: ''
+            icon_color: '#ffffffbd'
+            entity: input_boolean.ma_speaker_popup
+            layout: horizontal
+            tap_action:
+              action: toggle
+            card_mod:
+              style: |
+                @keyframes slideright {
+                  from {left: 641px;}
+                  to {left: 830px;}
+                }
+                @keyframes slideleft {
+                  from {left: 830px;}
+                  to {left: 641px;}
+                }
+                :host {
+                  {% if is_state("input_boolean.rx_stereo_menu", "on") %}
+                    animation: slideright 0.5s ease normal forwards !important;
+                    animation-play-state: running !important;
+                  {% else %}
+                    animation: slideleft 0.5s ease normal forwards !important;
+                    animation-play-state: running !important;
+                  {% endif %}
+                }
+                :host {
+                {% if is_state("media_player.squeeze_rxstereo", "off") %}
+                  --mush-icon-symbol-size: 0.0em;
+                {% else %}
+                  --mush-icon-symbol-size: 1.0em;
+                {% endif %}
+                }
+                ha-card {
+                  --chip-background: none !important;
+                  width: fit-content;
+                  background: none;
+                  padding: 0px 0px 0px 0px !important;
+                  border: none !important;
+                  box-shadow: none !important;
+                }
+                mushroom-badge-icon {
+                  --main-color: none !important;
+                }
+                mushroom-shape-icon {
+                  --shape-color: transparent !important;
+                  --shape-color-disabled: transparent !important;
+                }
+            style:
+              bottom: 34px
+              height: 40px
+              width: 40px
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: input_boolean.ma_speaker_popup
+                state: 'on'
+            card:
+              type: custom:mod-card
+              card_mod:
+                style: |
+                  ha-card {
+                    background: rgba(0, 0, 0, 0.7);
+                    backdrop-filter: blur(10px);
+                    border: none !important;
+                    box-shadow: none !important;
+                  }
+              card:
+                type: vertical-stack
+                cards:
+                  - type: custom:mushroom-title-card
+                    title: Select Speakers
+                    subtitle: Choose which speakers play audio
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background: none !important;
+                          border: none !important;
+                          box-shadow: none !important;
+                          --title-font-size: 32px;
+                          --subtitle-font-size: 18px;
+                          --title-color: #ffffffba;
+                          --subtitle-color: #ffffff8a;
+                        }
+                  - type: custom:auto-entities
+                    filter:
+                      include:
+                        - domain: media_player
+                          integration: mass
+                          options:
+                            type: custom:mushroom-entity-card
+                            icon_color: blue
+                            tap_action:
+                              action: call-service
+                              service: script.ma_toggle_speaker
+                              service_data:
+                                player: this.entity_id
+                            card_mod:
+                              style: |
+                                ha-card {
+                                  background: rgba(255, 255, 255, 0.05) !important;
+                                  backdrop-filter: blur(10px);
+                                  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+                                  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+                                  margin: 4px 0px !important;
+                                }
+                      exclude: []
+                    card:
+                      type: custom:layout-card
+                      layout_type: custom:grid-layout
+                      layout:
+                        grid-template-columns: 1fr 1fr
+                        margin: 0px
+                      card_mod:
+                        style: |
+                          ha-card {
+                            background: none !important;
+                            border: none !important;
+                            box-shadow: none !important;
+                          }
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background: none !important;
+                          border: none !important;
+                          box-shadow: none !important;
+                          max-height: 400px;
+                          overflow-y: auto;
+                          scrollbar-width: thin;
+                          scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+                        }
+                  - type: custom:mushroom-template-card
+                    primary: Close
+                    icon: mdi:close
+                    icon_color: red
+                    tap_action:
+                      action: call-service
+                      service: input_boolean.turn_off
+                      target:
+                        entity_id: input_boolean.ma_speaker_popup
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background: rgba(255, 255, 255, 0.08) !important;
+                          backdrop-filter: blur(10px);
+                          border: 1px solid rgba(255, 255, 255, 0.15) !important;
+                          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+                        }
+            style:
+              top: 50%
+              left: 50%
+              transform: translate(-50%, -50%)
+              width: 600px
+              height: auto
+              max-height: 600px
+              z-index: 999
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(20, 20, 30, 0.85) !important;
+                  backdrop-filter: blur(20px) saturate(180%);
+                  -webkit-backdrop-filter: blur(20px) saturate(180%);
+                  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+                  border-radius: 20px !important;
+                  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37) !important;
+                  padding: 20px;
+                }
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: input_boolean.ma_speaker_popup
+                state: 'on'
+            card:
+              type: custom:button-card
+              tap_action:
+                action: call-service
+                service: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.ma_speaker_popup
+              styles:
+                card:
+                  - background: rgba(0, 0, 0, 0.5)
+                  - border: none
+                  - box-shadow: none
+                  - cursor: default
+              card_mod:
+                style: |
+                  ha-card {
+                    background: rgba(0, 0, 0, 0.5) !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                  }
+            style:
+              top: 0
+              left: 0
+              width: 100%
+              height: 100%
+              z-index: 998
           - type: image
             entity: media_player.squeeze_rxstereo
             state_image:

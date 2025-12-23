@@ -1,0 +1,28 @@
+alias: Music Assistant - Toggle Speaker Selection
+sequence:
+  - service: input_text.set_value
+    target:
+      entity_id: input_text.ma_selected_players
+    data:
+      value: >-
+        {% set current = states('input_text.ma_selected_players') %}
+        {% set player = player %}
+        {% if current == '' %}
+          {{ player }}
+        {% elif player in current.split(',') %}
+          {{ current.split(',') | reject('eq', player) | list | join(',') }}
+        {% else %}
+          {{ current ~ ',' ~ player }}
+        {% endif %}
+  - service: mass.play_media
+    data:
+      media_id: >-
+        {{ state_attr(states('input_text.ma_default_player'), 'media_content_id') }}
+      media_type: >-
+        {{ state_attr(states('input_text.ma_default_player'), 'media_content_type') }}
+      enqueue: replace
+    target:
+      entity_id: >-
+        {{ states('input_text.ma_selected_players').split(',') }}
+mode: single
+icon: mdi:speaker-multiple
